@@ -667,7 +667,7 @@
       <form id="formRegCot" class="form-grid">
         <div class="form-field"><label class="form-label">FECHA</label><input name="FECHA" class="form-input" required></div>
         <div class="form-field"><label class="form-label">MEDICO</label><input name="MEDICO" class="form-input" required></div>
-        <div class="form-field"><label class="form-label">KAM</label><input name="KAM" class="form-input" required></div>
+        <div class="form-field"><label class="form-label">KAM</label><select name="KAM" id="regCotKAM" class="form-input" required><option value="">Seleccionar KAM...</option></select></div>
         <div class="form-field"><label class="form-label">R0 DE INFU</label><input name="R0 DE INFU" class="form-input"></div>
         <div class="form-field"><label class="form-label">PACIENTE</label><input name="PACIENTE" class="form-input"></div>
         <div class="form-field"><label class="form-label">PAGO</label><input name="PAGO" class="form-input"></div>
@@ -791,11 +791,19 @@
       'director': 'Dir3ctor#2026',
       'BI': 'BI_Data$2026',
       'kam': 'KamVentas!2026',
-      'appledemo': '1234'
+      'appledemo': '1234',
+      'alicia': 'Alicia!2026',
+      'alicia.alvarado': 'Alicia!2026'
+    };
+
+    const USER_KAM_MAP = {
+      'alicia': 'ALICIA ALVARADO',
+      'alicia.alvarado': 'ALICIA ALVARADO'
     };
 
     function doLogin() {
       const u = (uIn.value || '').trim();
+      const uLower = u.toLowerCase();
       const p = pIn.value || '';
       
       // Admins
@@ -810,9 +818,9 @@
         window.__kamSelected = 'Todos'; // Permitir que ellos lo seleccionen libremente en el listado
         finishLogin();
       } 
-      else if (VALID_USERS[u] && VALID_USERS[u] === p) {
+      else if ((VALID_USERS[u] && VALID_USERS[u] === p) || (VALID_USERS[uLower] && VALID_USERS[uLower] === p)) {
         window.__loggedUser = u;
-        window.__kamSelected = u.toUpperCase();
+        window.__kamSelected = USER_KAM_MAP[uLower] || u.toUpperCase();
         finishLogin();
       } 
       else {
@@ -871,7 +879,18 @@
     
     // Modal cotizaciones event listeners
     const modalCot = document.getElementById('modalRegCot');
-    document.getElementById('openRegCot')?.addEventListener('click', () => modalCot.classList.add('open'));
+    document.getElementById('openRegCot')?.addEventListener('click', () => {
+      const regCotKam = document.getElementById('regCotKAM');
+      if (regCotKam) {
+        const kams = window.getKAMs ? window.getKAMs() : ['ALICIA ALVARADO', 'ANAYELY TAPIA', 'CLAUDIA', 'DAVID SANTIAGO', 'DR. ALAIN RAMÍREZ', 'LIZETTE'];
+        regCotKam.innerHTML = '<option value="">Seleccionar KAM...</option>' +
+          kams.map(k => `<option value="${k}">${k}</option>`).join('');
+        if (window.__kamSelected && window.__kamSelected !== 'Todos') {
+          regCotKam.value = window.__kamSelected;
+        }
+      }
+      modalCot.classList.add('open');
+    });
     document.getElementById('closeRegCot')?.addEventListener('click', () => modalCot.classList.remove('open'));
     document.getElementById('cancelRegCot')?.addEventListener('click', () => modalCot.classList.remove('open'));
     document.getElementById('formRegCot')?.addEventListener('submit', (e) => {
@@ -1107,17 +1126,17 @@
   <!-- SCRIPT: Módulos Pro e Integraciones Legacy -->
   <script src="cotizaciones.js?v=57"></script>
   <script src="assets/js/firebase_init.js?v=57"></script>
-  <script src="assets/js/kam-dashboard.js?v=69"></script>
-  <script src="assets/js/medicos_realtime_override.js?v=69"></script>
-  <script src="assets/js/followup_simple.js?v=57"></script>
+  <script src="assets/js/kam-dashboard.js?v=71"></script>
+  <script src="assets/js/medicos_realtime_override.js?v=71"></script>
+  <script src="assets/js/followup_simple.js?v=71"></script>
   <script src="assets/js/medico-registro.js?v=57"></script>
   <script src="assets/js/ia-assistant.js?v=66"></script>
-  <script src="assets/js/kam-videos.js?v=70"></script>
+  <script src="assets/js/kam-videos.js?v=71"></script>
   <script src="assets/js/pubmed-api.js?v=58"></script>
-  <script src="assets/js/prospeccion.js?v=66"></script>
+  <script src="assets/js/prospeccion.js?v=71"></script>
   <script src="assets/js/kam-report-ia.js?v=65"></script>
   <script src="assets/js/kam-drilldown.js?v=58"></script>
-  <script src="assets/js/cotizaciones-view.js?v=64"></script>
+  <script src="assets/js/cotizaciones-view.js?v=71"></script>
 
 </body>
 </html>
