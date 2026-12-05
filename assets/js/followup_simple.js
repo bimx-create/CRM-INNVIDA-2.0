@@ -50,7 +50,7 @@
           </select></label>
           <label>Próxima acción / Fecha de visita<input id="segFecha" type="date" class="form-input" style="padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;"></label>
           <label style="grid-column:1/-1;">Comentarios<textarea id="segComentarios" rows="3" class="form-input" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;"></textarea></label>
-          <label style="grid-column:1/-1;">KAM<input id="segKAM" class="form-input" style="padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;"></label>
+          <label style="grid-column:1/-1;">KAM<select id="segKAM" class="form-input" style="padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;"><option value="">Seleccionar KAM...</option></select></label>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
           <button id="segSimpleSave" class="btn btn-primary">Guardar</button>
@@ -59,6 +59,20 @@
       </div>
     </div>`);
     document.body.appendChild(modal);
+
+    window.populateSegKamSelect = function(preferredKam){
+      const sel = $("#segKAM");
+      if (!sel) return;
+      const kams = window.getKAMs ? window.getKAMs() : ['ALICIA ALVARADO', 'ANAYELY TAPIA', 'CLAUDIA', 'DAVID SANTIAGO', 'DR. ALAIN RAMÍREZ', 'LIZETTE'];
+      const norm = (k) => window.normalizeKAM ? window.normalizeKAM(k) : (k || '').trim().toUpperCase();
+      const target = preferredKam ? norm(preferredKam) : ((window.__kamSelected && window.__kamSelected !== 'Todos') ? norm(window.__kamSelected) : '');
+      const list = kams.slice();
+      if (target && !list.includes(target)) list.push(target);
+      sel.innerHTML = '<option value="">Seleccionar KAM...</option>' +
+        list.map(k => `<option value="${k}">${k}</option>`).join('');
+      if (target) sel.value = target;
+    };
+    window.populateSegKamSelect();
 
     $("#segSimpleClose").addEventListener("click", ()=> modal.style.display="none");
 
@@ -69,6 +83,7 @@
         const data = snap.data() || {};
         $("#segMedicoNombre").textContent = data.nombre || data.Nombre || "(sin nombre)";
         $("#segMedicoId").value = docId;
+        window.populateSegKamSelect(data['GERENTE/KAM'] || data.kam || '');
         modal.style.display = "flex";
 
         if (unsubHist) { try{unsubHist();}catch(e){} }

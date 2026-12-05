@@ -6,7 +6,8 @@
     'ANAYELY TAPIA': 'anayely.mp4',
     'MARYMAR': 'marymar.mp4',
     'DAVID SANTIAGO': 'david.mp4',
-    'LIZETTE': 'LY.mp4'
+    'LIZETTE': 'LY.mp4',
+    'ALICIA ALVARADO': 'alicia_alvarado.mp4'
   };
 
   const KAM_DISPLAY_NAMES = {
@@ -15,8 +16,10 @@
     'ANAYELY TAPIA': 'Anayely Tapia',
     'MARYMAR': 'Marymar',
     'DAVID SANTIAGO': 'David Santiago',
-    'LIZETTE': 'Lizette Martinez'
+    'LIZETTE': 'Lizette Martinez',
+    'ALICIA ALVARADO': 'Alicia Alvarado'
   };
+  window.kamDisplayNames = KAM_DISPLAY_NAMES;
 
   // ----- INTEGRACIÓN FIREBASE SANARÉ & NOMAD -----
   window.SANARE_COTS = [];
@@ -231,6 +234,8 @@
       'CLAUDIA': 'CLAUDIA',
       'DAVID': 'DAVID SANTIAGO',
       'ALAIN': 'DR. ALAIN RAMÍREZ',
+      'ALICIA': 'ALICIA ALVARADO',
+      'LIZETTE': 'LIZETTE', 'LISETTE': 'LIZETTE', 'LIZETH': 'LIZETTE', 'LISETH': 'LIZETTE'
     };
     const norm = (k) => {
       if (window.normalizeKAM) return window.normalizeKAM(k);

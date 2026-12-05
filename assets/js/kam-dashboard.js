@@ -40,7 +40,9 @@
     'LISETTE':          'LIZETTE',
     'LIZETH':           'LIZETTE',
     'LISETH':           'LIZETTE',
-    'LIZETTE MARTINEZ': 'LIZETTE'
+    'LIZETTE MARTINEZ': 'LIZETTE',
+    'ALICIA':           'ALICIA ALVARADO',
+    'ALICIA ALVARADO':  'ALICIA ALVARADO'
     // Agrega más alias aquí si hay otros nombres mal capturados, ej:
     // 'BERENICE': 'BERENICE ORDAZ',
   };
@@ -57,7 +59,7 @@
   window.getKAMs = function () {
     const medicos = window.MED_BASE || [];
     const cots    = window.COT_BASE || [];
-    const set = new Set(['ANAYELY TAPIA', 'CLAUDIA', 'DAVID SANTIAGO', 'DR. ALAIN RAMÍREZ', 'OSCAR RANGEL', 'LIZETTE']);
+    const set = new Set(['ALICIA ALVARADO', 'ANAYELY TAPIA', 'CLAUDIA', 'DAVID SANTIAGO', 'DR. ALAIN RAMÍREZ', 'OSCAR RANGEL', 'LIZETTE']);
     const norm = (k) => window.normalizeKAM ? window.normalizeKAM(k) : (k||'').trim().toUpperCase();
     medicos.forEach(m => { const k = norm(m['GERENTE/KAM'] || m.kam || ''); if (k) set.add(k); });
     cots.forEach(c    => { const k = norm(c['KAM'] || ''); if (k) set.add(k); });
@@ -1037,10 +1039,18 @@
   }
 
   window.openKanbanSeg = function (id, nombre) {
+    if (window.openSeguimiento && id) {
+      window.openSeguimiento(id);
+      return;
+    }
     const el = document.getElementById('segMedicoNombre');
     const idEl = document.getElementById('segMedicoId');
     if (el) el.textContent = nombre;
     if (idEl) idEl.value = id;
+    if (window.populateSegKamSelect) {
+      const med = (window.MED_BASE || []).find(m => m.id === id || (m.Nombre || m.nombre) === nombre);
+      window.populateSegKamSelect(med ? (med['GERENTE/KAM'] || med.kam || '') : '');
+    }
     const modal = document.getElementById('segSimpleModal');
     if (modal) modal.style.display = 'flex';
   };

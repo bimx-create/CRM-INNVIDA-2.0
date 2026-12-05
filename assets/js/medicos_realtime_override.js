@@ -46,6 +46,8 @@
         if (lower.includes('oscar')) return 'OSCAR RANGEL';
         if (lower.includes('marymar')) return 'MARYMAR';
         if (lower.includes('efrain') || lower.includes('efraín')) return 'EFRAIN';
+        if (lower.includes('alicia')) return 'ALICIA ALVARADO';
+        if (lower.includes('lizette') || lower.includes('lisette') || lower === 'lizeth' || lower === 'liseth') return 'LIZETTE';
         
         // Si no coincide con las reglas principales, lo retorna en mayúsculas limpiando espacios
         return cleanKam.toUpperCase();
@@ -130,10 +132,12 @@
             const HIDDEN_KAMS = new Set([
               'ALEXIS', 'AMÉRICA GÓMEZ', 'AMERICA GOMEZ', 'EFRAIN',
               'JOAN SERRANO', 'KAM@EMPRESA.COM', 'LEONEL CASTILLEJOS',
-              'MANUEL AGUIRRE', 'MONICA', 'MÓNICA', 'RAYMUNDO ACUÑA'
+              'MANUEL AGUIRRE', 'MONICA', 'MÓNICA', 'RAYMUNDO ACUÑA',
+              'BERENICE ORDAZ', 'DAYANA'
             ]);
-            const kams    = distinct(window.MED_BASE.map(r => r['GERENTE/KAM'] || r.KAM || r.kam || ''))
-                              .filter(k => !HIDDEN_KAMS.has(k.toUpperCase()));
+            const extraKams = window.getKAMs ? window.getKAMs() : [];
+            const kams    = distinct(window.MED_BASE.map(r => r['GERENTE/KAM'] || r.KAM || r.kam || '').concat(extraKams))
+                              .filter(k => !HIDDEN_KAMS.has(k.toUpperCase()) && !k.toUpperCase().includes('MARICARMEN'));
             const fEstado = document.querySelector('#fEstado');
             const fRegion = document.querySelector('#fRegion');
             const fKam    = document.querySelector('#fKam');
@@ -148,8 +152,8 @@
               if (sel) fRegion.value = sel;
             }
             if (fKam) {
-              const sel = fKam.value || '';
-              fKam.innerHTML = '<option value="">KAM (todos)</option>' + kams.map(v=>`<option>${v}</option>`).join('');
+              const sel = fKam.value || (window.__kamSelected && window.__kamSelected !== 'Todos' ? window.__kamSelected : '');
+              fKam.innerHTML = '<option value="">KAM (todos)</option>' + kams.map(v=>`<option value="${v}">${v}</option>`).join('');
               if (sel) fKam.value = sel;
             }
           } catch(_) {}
@@ -169,7 +173,7 @@
             }
             const est = (fEstado?.value||'').trim();
             const reg = (fRegion?.value||'').trim();
-            const kam = (fKam?.value||'').trim();
+            const kam = (window.__kamSelected && window.__kamSelected !== 'Todos') ? window.__kamSelected : (fKam?.value||'').trim();
             if(est) base = base.filter(r => String(r['Estado']||'')===est);
             if(reg) base = base.filter(r => String(r['Región']||'')===reg);
             if(kam) base = base.filter(r => String(r['GERENTE/KAM']||'')===kam);
@@ -180,7 +184,7 @@
           window.renderMedicos = function(){
             const $ = (s)=>document.querySelector(s);
             const tbMed = $('#tableMedicos tbody'); const pageInfo=$('#pageInfoMed'); const pageSel=$('#pageSizeMed');
-            let arr = Array.isArray(window.MED_FILT)&&window.MED_FILT.length? window.MED_FILT : (window.MED_BASE||[]);
+            let arr = Array.isArray(window.MED_FILT) ? window.MED_FILT : (window.MED_BASE||[]);
             const sortSel = document.querySelector('#sortOrder');
             const order = (sortSel && sortSel.value) || 'desc';
             arr = arr.slice().sort((a,b)=>{

@@ -44,7 +44,7 @@
           <option value="ACEPTADA">Aceptada / Cerrada</option>
           <option value="CANCELADA">Cancelada</option>
         </select></label>
-        <label>KAM<input id="segCotKAM" class="form-input" style="padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;" placeholder="Nombre KAM"></label>
+        <label>KAM<select id="segCotKAM" class="form-input" style="padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;"><option value="">Seleccionar KAM...</option></select></label>
         <label style="grid-column:1/-1;">Nuevo Comentario<textarea id="segCotComentarios" rows="3" class="form-input" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;" placeholder="Escribe aquí los avances..."></textarea></label>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
@@ -305,7 +305,17 @@
     document.getElementById("segCotMedicoNombre").innerText = medico;
     document.getElementById("segCotOrigen").innerText = origen;
     document.getElementById("segCotMonto").innerText = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(monto);
-    document.getElementById("segCotKAM").value = kam || '';
+    const kamSel = document.getElementById("segCotKAM");
+    if (kamSel) {
+      const kams = window.getKAMs ? window.getKAMs() : ['ALICIA ALVARADO', 'ANAYELY TAPIA', 'CLAUDIA', 'DAVID SANTIAGO', 'DR. ALAIN RAMÍREZ', 'LIZETTE'];
+      const norm = (k) => window.normalizeKAM ? window.normalizeKAM(k) : (k || '').trim().toUpperCase();
+      const target = kam ? norm(kam) : ((window.__kamSelected && window.__kamSelected !== 'Todos') ? norm(window.__kamSelected) : '');
+      const list = kams.slice();
+      if (target && !list.includes(target)) list.push(target);
+      kamSel.innerHTML = '<option value="">Seleccionar KAM...</option>' +
+        list.map(k => `<option value="${k}">${k}</option>`).join('');
+      kamSel.value = target || '';
+    }
     document.getElementById("segCotComentarios").value = "";
     
     // Match currentStatus with options

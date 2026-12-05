@@ -44,7 +44,7 @@
     
     // Filtro KAM
     if (kamActual !== 'Todos') {
-      const norm = (k) => k ? k.trim().toUpperCase() : '';
+      const norm = (k) => window.normalizeKAM ? window.normalizeKAM(k) : (k ? k.trim().toUpperCase() : '');
       filtered = filtered.filter(m => norm(m['GERENTE/KAM'] || m.kam) === norm(kamActual));
     }
     
